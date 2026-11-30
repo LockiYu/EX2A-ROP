@@ -43,6 +43,8 @@ date: "2026 年 12 月"
 
 七道题的攻击脚本都在 `exp/` 下，一道题一个文件，可以直接运行。
 
+另外，ctf-wiki 该页"题目"一栏给的 32 位 SROP 题 **DEFCON 2015 `fuckup`** 也做了静态分析与利用方案（见 4.8），但本机模拟层无法执行 `rt_sigreturn`，因此只到"方案"、没有"结果"。
+
 ## 1.3 实验环境
 
 实验环境做成了可复现的 Docker 镜像，仓库里是 `env/Dockerfile`：
@@ -669,9 +671,125 @@ pwntools 的 `SigreturnFrame()` 生成的 amd64 帧长 304 字节，关键字段
 
 两个 frame 的 `rip` 都写 `0x4000be`（`syscall` 指令本身），`rsp` 都写 `stack_addr`：这样 `sigreturn` 恢复现场后，**下一条要执行的指令就是 `syscall`**，而 `rax` 恰好是我们想做的系统调用号——"恢复现场"与"发起调用"严丝合缝地接在一起。这是 SROP 链的典型写法，值得单独记住。
 
-## 4.6 运行结果
+## 4.6 系统调用链：把多个 sigcontext 串起来
 
-在本机 Docker 里，SROP 这一步会因为 Rosetta/`qemu-x86_64` 对 `rt_sigreturn` 的实现问题失败（详见 1.3 节）。换到原生 x86_64 Linux（TencentOS Server 4，内核 6.6）后，一次跑通：
+`smallest` 只用了**一个** sigcontext 就结束：`execve` 一旦成功，进程镜像被替换，后面什么都不需要。但 SROP 真正的表达能力在"链"——当一个 frame 只能执行一条系统调用时，怎么把几条调用串起来完成一件事（先写内存、再改权限、最后执行）。
+
+### 4.6.1 为什么一条 frame 只能做一件事
+
+`rt_sigreturn` 恢复的是**上下文**，不是"指令序列"：
+
+- 恢复后 `rax`/`rdi`/`rsi`/`rdx`/`rsp`/`rip` 全被写成 frame 里的值；
+- 程序从 `rip` 继续，执行一条 `syscall`（32 位是 `int 0x80`）；
+- 这条系统调用返回后，`rax` 被**返回值覆盖**，frame 已经用完，执行流落在 `syscall` 之后的那条指令上。
+
+所以"一条 frame = 一次系统调用"是硬约束。要再来一次，必须**重新进入 `rt_sigreturn`**，也就是重新让 `rax = 15`（64 位）或 `eax = 119`（32 位）。
+
+### 4.6.2 怎么"重新进入"：两种接续
+
+| 接续方式 | 做法 | 用在哪 |
+|---|---|---|
+| 用返回值当触发号 | 让这条 syscall 是 `read`，读入 15（64 位）/119（32 位）字节，返回值正好就是 sigreturn 号；紧接着的指令若是 `syscall; ret` / `int 0x80; ret`，就自动再进一次 sigreturn | `smallest` 用的就是这一类 |
+| 用 gadget 重设 eax | frame 的 `rip` 落在 `pop rax; …; syscall` 这类 gadget 上，由栈上的常量把 `rax` 设回 15 | 有现成 gadget 的程序 |
+
+两种方式的共同点：**下一段 frame 必须落在上一段 syscall 的落点上**。`read` 写到哪，下一段 frame 就从哪开始；`mprotect`/`write` 不写新数据，下一段 frame 的位置由 frame 里的 `rsp` 直接指定。
+
+### 4.6.3 一个三段链的例子：read → mprotect → execve
+
+这是最经典的一条链，用于"目标区域不可执行、又想把数据写进去执行"的场景：
+
+| 段 | 系统调用 | eax/rax | 参数 | 下一段 frame 落在 |
+|---|---|---|---|---|
+| ① | `read(0, bss, 0x100)` | 3 | ebx=0, ecx=bss, edx=0x100 | bss+0x100 |
+| ② | `mprotect(bss, 0x1000, 7)` | 125 | ebx=bss&~0xfff, ecx=0x1000, edx=7 | bss+0x200 |
+| ③ | `execve(bss, 0, 0)` | 11 | ebx=bss, ecx=0, edx=0 | 不再需要 |
+
+`exp/srop_chain_frames.py` 把这三段的字段与偏移算了出来（只算布局，不执行）：
+
+```text
+链：read(0, bss, 0x100) → mprotect(bss, 0x1000, 7) → execve(bss)
+
+===== ① read 第二阶段进 bss（frame 80 字节）
+  eax  = 0x00000003    偏移 0x2c
+  ebx  = 0x00000000    偏移 0x20
+  ecx  = 0x0804ca60    偏移 0x28
+  edx  = 0x00000100    偏移 0x24
+  esp  = 0x0804cb60    偏移 0x1c
+  eip  = 0x0804875f    偏移 0x38
+```
+
+三点要记住：
+
+1. 每段 `eip` 都指向 `int 0x80`，`eax` 是**要执行的系统调用号**，`esp` 指向下一段 frame 的起点；
+2. 第一段 `read` 把"第二段 frame + shellcode"一起写进 bss，所以第二段 frame 天然落在 bss+0x100；
+3. `mprotect` 把 bss 改成可执行（`7 = rwx`）之后，第三段才能 `execve` 它。这就是"为什么需要链"的标准答案：**单条 `execve` 只能执行已经可执行的东西**。
+
+### 4.6.4 为什么 `smallest` 不需要链
+
+- 它的目的用一条 `execve` 就达到了；
+- 它没有可写段（见 2.4.1 的段表），"先写再改权限"的链在这里没有落脚点；
+- 它连 `pop rax` 都没有（4.3 节），"用 gadget 重设 eax"那条路也走不通。
+
+所以本题只能走"一条 frame + read 返回值触发"的最短路径。**链是 SROP 的能力上限，不是每道题都必须用到。**
+
+## 4.7 利用工具
+
+ctf-wiki 的 SROP 页专门提了一句："在目前的 pwntools 中已经集成了对于 srop 的攻击。"这次复现用到的东西正好覆盖了那一节：
+
+| 工具 | 用在哪 | 具体作用 |
+|---|---|---|
+| pwntools `SigreturnFrame` | 4.4 三段式 | 按字段名填（rax/rdi/rsi/rdx/rsp/rip），`bytes(frame)` 直接给出可发送的字节串，偏移由 pwntools 按 arch/kernel 选表 |
+| pwntools `ELF` / `ROP` | 第 3 章各题、4.1 | 解析 PLT/GOT/symbols、搜索 `pop` 系列 gadget |
+| ROPgadget | 3.3 ret2syscall | 交叉验证 gadget 地址 |
+| checksec | 1.2、2.4.1 | 保护机制与段权限一览 |
+
+用框架省掉了手算偏移，但**不能盲信默认值**，两条经验：
+
+1. **版本差异**：pwntools 4.15 的 amd64 frame 是 304 字节，而不少老 writeup 按 248 字节算。按 0x120 放 `"/bin/sh"` 就会被 frame 尾部覆盖——4.4.3 的坑正是这么来的；
+2. **架构差异**：32 位必须显式 `context.kernel = "i386"`，否则 `SigreturnFrame()` 直接报 "kernel architecture must be specified"（因为它要为 i386/i386-on-amd64 选不同的表）。
+
+所以每次用之前打印一次 `len(bytes(frame))` 和关键字段偏移（本报告 4.5、4.6 的表格就是这么来的），比事后调 SIGSEGV 便宜得多。
+
+## 4.8 题目：DEFCON 2015 Qualifier「fuckup」（静态分析，未实跑）
+
+ctf-wiki 该页"题目"一栏给出的就是这道题，附件在 `challenges/srop/fakeup/fuckup`。它与 `smallest` 正好互补：`smallest` 是"没有可写段"，`fuckup` 是"有可写段，但 32 位、且没有现成的 `syscall; ret`"。
+
+### 4.8.1 赛题条件（静态）
+
+| 项目 | 结果 |
+|---|---|
+| 类型 | ELF32 / i386 / EXEC（非 PIE）/ **静态链接 + stripped** |
+| 入口 | `0x8048094` |
+| 段 | `R E @0x8048000`（0x3a60）+ **`RW @0x804ca60`**（0xb4，memsz 0x20f4） |
+| `GNU_STACK` | `RW`（NX 生效） |
+| 可用 gadget | `int 0x80 @0x804875f`、`pop eax; pop ebx; pop esi; ret @0x804908f`、`pop ebx; ret @0x8048838` |
+
+### 4.8.2 32 位 SROP 与 64 位的差异
+
+| 维度 | `smallest`（64 位） | `fuckup`（32 位） |
+|---|---|---|
+| 触发 sigreturn | `rax=15` + `syscall` | `eax=119` + `int 0x80` |
+| frame 长度 | 304 字节 | 80 字节 |
+| 关键字段 | `rax/rdi/rsi/rdx/rsp/rip` | `eax/ebx/ecx/edx/esp/eip` |
+| 传参寄存器 | rdi / rsi / rdx | ebx / ecx / edx |
+| 落点 | 只能借栈（无可写段） | 有 RW 段，可把字符串与 frame 放过去 |
+
+同一份 `SigreturnFrame`，32 位下关键偏移是 `eax=0x2c`、`esp=0x1c`、`eip=0x38`（4.6.3 的脚本输出），与 64 位的 `rax=0x90`、`rsp=0xa0`、`rip=0xa8` 完全不同，**不能照抄**。
+
+### 4.8.3 利用思路
+
+1. 溢出控制返回地址（题目本意是栈上缓冲区的溢出）；
+2. 用 `pop eax; pop ebx; pop esi; ret` 把 `eax` 置 119、跳到 `int 0x80`，触发 `sigreturn`；
+3. frame 写 `execve("/bin/sh", 0, 0)`：`eax=11`、`ebx=字符串地址`、`ecx=edx=0`、`eip=int 0x80`；
+4. 因为有 RW 段，"字符串 + frame"可以直接放在 `0x804ca60` 附近，不必像 `smallest` 那样先泄漏栈地址。
+
+### 4.8.4 为什么这一节没有"拿到 shell"
+
+32 位 SROP 同样要求内核真正执行 `int 0x80` 的 `rt_sigreturn` 分支。本机的 i386 目标跑在 qemu 模拟层上，与 4.9 节所述同样的原因，这一步不可靠。因此这一节给的是**赛题条件 + 可用原语 + 利用方案**，不是已验证结果；本报告里被验证过的 32 位结果只有第 3 章那 6 道（它们不依赖 sigreturn）。
+
+## 4.9 运行结果
+
+本节结果只属于 `smallest`（`fuckup` 只做了静态分析，见 4.8.4）。在本机 Docker 里，SROP 这一步会因为 Rosetta/`qemu-x86_64` 对 `rt_sigreturn` 的实现问题失败（详见 1.3 节）。换到原生 x86_64 Linux（TencentOS Server 4，内核 6.6）后，一次跑通：
 
 ```text
 [*] 代码段只有 17 字节：ok
@@ -689,22 +807,15 @@ EXIT_OK
 
 从泄漏数据可以直接看出第一段的机制：前 8 字节是 `b0 00 40 00 00 00 00 00`（`0x4000b0`，我们自己写进去的返回地址），第 9~16 字节是 `96 3d 08 5d ff 7f 00 00`（`0x7fff5d083d96`，栈上字符串指针）。这个值就是后面两段所有"写到哪"的坐标。
 
-## 4.7 与其它 SROP 题目、与普通 ROP 的比较
+## 4.10 与其它 SROP 题目、与普通 ROP 的比较
 
-**与 32 位 `fuckup`（2015 DEFCON）比较。** 同一目录下的 `fakeup` 是 32 位 SROP 的经典题。两者的原理完全一致，差别在帧格式与触发方式：
-
-| 维度 | `smallest`（本题，64 位） | `fakeup`（32 位） |
-|---|---|---|
-| 触发方式 | `rax=15; syscall` | `eax=119; int 0x80` |
-| 帧长度 | 304 字节（pwntools） | 更短，字段顺序不同 |
-| 难点 | 没有 gadget，只能靠 `read` 返回值凑 `rax` | 需要先拿到栈地址/可写地址，`ebx/ecx/edx` 全要摆 |
-| 共同点 | 都把"设置寄存器"外包给内核 | 同左 |
+**与 32 位 `fuckup`（2015 DEFCON）比较。** 具体差异见 4.8.2 的对照表（触发号、帧长度、字段顺序、落点各不同），两者的共同点是都把"设置寄存器"外包给了内核。
 
 **与 ret2syscall 比较。** ret2syscall（第 3.3 节）也需要 `execve` 的四个寄存器，但它靠 `pop` gadget 一个个摆；`smallest` 里没有任何 `pop`，所以**普通 ROP 在它上面根本不存在**，SROP 不是"更优雅的解法"，而是"唯一可行的解法"。这也是 SROP 在真实漏洞利用中的定位：当程序小到只剩 `read` 和 `ret` 时，攻击者仍然能拿到图灵完备的表达能力。
 
 **代价与限制。** SROP 要求"能控制 `rax=15` 并执行 `syscall`"，二者缺一不可。现代很多程序编译时把 `syscall` 指令压缩得很少，或者开启 seccomp 过滤掉 `rt_sigreturn`，SROP 就失效了。所以它更像是"最小程序上的最后一招"，而不是万能钥匙。
 
-## 4.8 防御视角
+## 4.11 防御视角
 
 从防守方看，这道题给出的启示比"又一个 ROP 变种"更重要：
 

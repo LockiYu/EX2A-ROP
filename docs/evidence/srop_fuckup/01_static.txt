@@ -1,0 +1,18 @@
+== file
+challenges/srop/fakeup/fuckup: ELF 32-bit LSB executable, Intel 80386, version 1 (SYSV), statically linked, stripped
+
+== readelf -h
+  Class:                             ELF32
+  Type:                              EXEC (Executable file)
+  Machine:                           Intel 80386
+  Entry point address:               0x8048094
+
+== 段
+  LOAD           0x000000 0x08048000 0x08048000 0x03a60 0x03a60 R E 0x1000
+  LOAD           0x003a60 0x0804ca60 0x0804ca60 0x000b4 0x020f4 RW  0x1000
+  GNU_STACK      0x000000 0x00000000 0x00000000 0x00000 0x00000 RW  0x10
+
+== gadget
+0x0804875f : int 0x80
+0x0804908f : pop eax ; pop ebx ; pop esi ; ret
+0x08048838 : pop ebx ; ret
