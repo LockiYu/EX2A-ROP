@@ -28,10 +28,7 @@ PROVE_CMD = "echo PWNED; id; echo EXIT_OK"
 def load(relpath: str) -> ELF:
     """按仓库相对路径装载 ELF。"""
     elf = ELF(str(ROOT / relpath), checksec=False)
-    if elf.bits == 32:
-        context.arch = "i386"
-    else:
-        context.arch = elf.arch
+    context.update(arch=elf.arch, bits=elf.bits)
     return elf
 
 
