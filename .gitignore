@@ -4,3 +4,4 @@ media/*.gif
 media/*.mp4
 env/.build/
 docs/build/
+docs/_reference.docx

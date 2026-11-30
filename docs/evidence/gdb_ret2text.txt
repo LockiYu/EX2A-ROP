@@ -1,0 +1,9 @@
+The target architecture is set to "i386".
+0x3ffe4860 in ?? ()
+Breakpoint 1 at 0x80486ae: file ret2text.c, line 24.
+
+Breakpoint 1, 0x080486ae in main () at ret2text.c:24
+ebp = 0x40800d48  buf(eax) = 0x40800cdc
+ebp - buf = 0x6c
+覆盖返回地址需要的填充 = 112 字节
+0x40800d44:	0x00000070	0x3ffff020	0x3fdaf519	0x00000001

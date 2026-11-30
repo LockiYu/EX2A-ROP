@@ -1,0 +1,65 @@
+0x080e6758 : adc al, 0 ; add byte ptr [eax], al ; pop eax ; ret
+0x0806eb8b : adc eax, 0x80ea9f0 ; pop edx ; pop ecx ; pop ebx ; ret
+0x080e6756 : add al, 0 ; adc al, 0 ; add byte ptr [eax], al ; pop eax ; ret
+0x080e2029 : add al, 0x46 ; or eax, dword ptr [edx] ; pop eax ; ret
+0x080bb193 : add al, 0x8b ; inc eax ; pop eax ; ret
+0x08093e93 : add bh, al ; inc ebp ; test byte ptr [ecx], dl ; add byte ptr [eax], al ; int 0x80
+0x080e6757 : add byte ptr [eax + eax], dl ; add byte ptr [eax], al ; pop eax ; ret
+0x0804941f : add byte ptr [eax], al ; int 0x80
+0x080924e0 : add byte ptr [eax], al ; mov eax, edi ; mov ecx, 0x81 ; int 0x80
+0x080e675a : add byte ptr [eax], al ; pop eax ; ret
+0x080b02ca : add byte ptr [ebx - 0x72d7dbbc], cl ; pop eax ; retf
+0x080bb18f : add byte ptr [ebx - 0x74fbdbbc], cl ; inc eax ; pop eax ; ret
+0x080924e1 : add byte ptr [ecx + 0x81b9f8], cl ; add byte ptr [eax], al ; int 0x80
+0x080bb18e : add byte ptr es:[ebx - 0x74fbdbbc], cl ; inc eax ; pop eax ; ret
+0x0806c761 : add dword ptr [eax], eax ; add byte ptr [eax], al ; int 0x80
+0x0804f702 : and al, 0xe8 ; pop eax ; ret 3
+0x0806ec48 : clc ; mov ecx, 0x80 ; int 0x80
+0x080924e3 : clc ; mov ecx, 0x81 ; int 0x80
+0x08072631 : dec dword ptr [ebx + 0x503b845] ; pop eax ; ret 0x80e
+0x080d765e : dec esp ; pop eax ; retf
+0x080d765d : in al, 0x4c ; pop eax ; retf
+0x080bb195 : inc eax ; pop eax ; ret
+0x08093e95 : inc ebp ; test byte ptr [ecx], dl ; add byte ptr [eax], al ; int 0x80
+0x080e202a : inc esi ; or eax, dword ptr [edx] ; pop eax ; ret
+0x08049421 : int 0x80
+0x0807b72a : ja 0x807b72c ; add byte ptr [eax], al ; int 0x80
+0x080b9be1 : jp 0x80b9be8 ; int 0x80
+0x080b9e07 : jp 0x80b9e0f ; int 0x80
+0x08093e94 : mov dword ptr [ebp - 0x7c], 0x51 ; int 0x80
+0x08049419 : mov dword ptr [esp + 0x2c], 0x51 ; int 0x80
+0x0807b729 : mov eax, 0x77 ; int 0x80
+0x0807b720 : mov eax, 0xad ; int 0x80
+0x0806c760 : mov eax, 1 ; int 0x80
+0x0806ec47 : mov eax, edi ; mov ecx, 0x80 ; int 0x80
+0x080924e2 : mov eax, edi ; mov ecx, 0x81 ; int 0x80
+0x0806ec49 : mov ecx, 0x80 ; int 0x80
+0x080924e4 : mov ecx, 0x81 ; int 0x80
+0x0806f22f : nop ; int 0x80
+0x0807b71f : nop ; mov eax, 0xad ; int 0x80
+0x0806f22e : nop ; nop ; int 0x80
+0x0807b71e : nop ; nop ; mov eax, 0xad ; int 0x80
+0x0806f22c : nop ; nop ; nop ; int 0x80
+0x0807b71c : nop ; nop ; nop ; mov eax, 0xad ; int 0x80
+0x0806f22a : nop ; nop ; nop ; nop ; int 0x80
+0x0806f228 : nop ; nop ; nop ; nop ; nop ; int 0x80
+0x0807b727 : nop ; pop eax ; mov eax, 0x77 ; int 0x80
+0x080b02c8 : or al, 0 ; add byte ptr [ebx - 0x72d7dbbc], cl ; pop eax ; retf
+0x0806c75f : or byte ptr [eax + 1], bh ; int 0x80
+0x080e2025 : or byte ptr [ecx - 0x39], al ; push cs ; add al, 0x46 ; or eax, dword ptr [edx] ; pop eax ; ret
+0x080e202b : or eax, dword ptr [edx] ; pop eax ; ret
+0x0807b728 : pop eax ; mov eax, 0x77 ; int 0x80
+0x080bb196 : pop eax ; ret
+0x0807217a : pop eax ; ret 0x80e
+0x0804f704 : pop eax ; ret 3
+0x080b02d0 : pop eax ; retf
+0x080e6754 : pop edi ; push cs ; add al, 0 ; adc al, 0 ; add byte ptr [eax], al ; pop eax ; ret
+0x0806eb90 : pop edx ; pop ecx ; pop ebx ; ret
+0x080e6755 : push cs ; add al, 0 ; adc al, 0 ; add byte ptr [eax], al ; pop eax ; ret
+0x080e2028 : push cs ; add al, 0x46 ; or eax, dword ptr [edx] ; pop eax ; ret
+0x0806c75e : push cs ; or byte ptr [eax + 1], bh ; int 0x80
+0x080b9e08 : push es ; int 0x80
+0x08093e92 : sldt edi ; inc ebp ; test byte ptr [ecx], dl ; add byte ptr [eax], al ; int 0x80
+0x08072630 : std ; dec dword ptr [ebx + 0x503b845] ; pop eax ; ret 0x80e
+0x08093e96 : test byte ptr [ecx], dl ; add byte ptr [eax], al ; int 0x80
+0x0806ec45 : xor esi, esi ; mov eax, edi ; mov ecx, 0x80 ; int 0x80

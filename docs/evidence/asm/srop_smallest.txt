@@ -1,0 +1,13 @@
+
+challenges/srop/smallest/smallest:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000004000b0 <.text>:
+  4000b0:	48 31 c0             	xor    rax,rax
+  4000b3:	ba 00 04 00 00       	mov    edx,0x400
+  4000b8:	48 89 e6             	mov    rsi,rsp
+  4000bb:	48 89 c7             	mov    rdi,rax
+  4000be:	0f 05                	syscall 
+  4000c0:	c3                   	ret    

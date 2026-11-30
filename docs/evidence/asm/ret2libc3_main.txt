@@ -1,0 +1,39 @@
+08048618 <main>:
+ 8048618:	55                   	push   ebp
+ 8048619:	89 e5                	mov    ebp,esp
+ 804861b:	83 e4 f0             	and    esp,0xfffffff0
+ 804861e:	83 c4 80             	add    esp,0xffffff80
+ 8048621:	a1 60 a0 04 08       	mov    eax,ds:0x804a060
+ 8048626:	c7 44 24 0c 00 00 00 	mov    DWORD PTR [esp+0xc],0x0
+ 804862d:	00 
+ 804862e:	c7 44 24 08 02 00 00 	mov    DWORD PTR [esp+0x8],0x2
+ 8048635:	00 
+ 8048636:	c7 44 24 04 00 00 00 	mov    DWORD PTR [esp+0x4],0x0
+ 804863d:	00 
+ 804863e:	89 04 24             	mov    DWORD PTR [esp],eax
+ 8048641:	e8 5a fe ff ff       	call   80484a0 <setvbuf@plt>
+ 8048646:	a1 40 a0 04 08       	mov    eax,ds:0x804a040
+ 804864b:	c7 44 24 0c 00 00 00 	mov    DWORD PTR [esp+0xc],0x0
+ 8048652:	00 
+ 8048653:	c7 44 24 08 01 00 00 	mov    DWORD PTR [esp+0x8],0x1
+ 804865a:	00 
+ 804865b:	c7 44 24 04 00 00 00 	mov    DWORD PTR [esp+0x4],0x0
+ 8048662:	00 
+ 8048663:	89 04 24             	mov    DWORD PTR [esp],eax
+ 8048666:	e8 35 fe ff ff       	call   80484a0 <setvbuf@plt>
+ 804866b:	c7 04 24 40 87 04 08 	mov    DWORD PTR [esp],0x8048740
+ 8048672:	e8 e9 fd ff ff       	call   8048460 <puts@plt>
+ 8048677:	c7 04 24 6b 87 04 08 	mov    DWORD PTR [esp],0x804876b
+ 804867e:	e8 ad fd ff ff       	call   8048430 <printf@plt>
+ 8048683:	8d 44 24 1c          	lea    eax,[esp+0x1c]
+ 8048687:	89 04 24             	mov    DWORD PTR [esp],eax
+ 804868a:	e8 b1 fd ff ff       	call   8048440 <gets@plt>
+ 804868f:	b8 00 00 00 00       	mov    eax,0x0
+ 8048694:	c9                   	leave  
+ 8048695:	c3                   	ret    
+ 8048696:	66 90                	xchg   ax,ax
+ 8048698:	66 90                	xchg   ax,ax
+ 804869a:	66 90                	xchg   ax,ax
+ 804869c:	66 90                	xchg   ax,ax
+ 804869e:	66 90                	xchg   ax,ax
+

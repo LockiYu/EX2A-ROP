@@ -1,0 +1,149 @@
+Gadgets information
+============================================================
+0x0804885b : adc al, 0x41 ; ret
+0x08048452 : adc al, 0xa0 ; add al, 8 ; push 0x10 ; jmp 0x8048420
+0x08048457 : adc byte ptr [eax], al ; add byte ptr [eax], al ; jmp 0x8048420
+0x080485bb : adc byte ptr [edi - 0x2f00f7fc], bl ; leave ; jmp 0x8048540
+0x080485b9 : add al, 0x24 ; adc byte ptr [edi - 0x2f00f7fc], bl ; leave ; jmp 0x8048540
+0x08048530 : add al, 0x24 ; cmp al, 0xa0 ; add al, 8 ; call eax
+0x0804856d : add al, 0x24 ; cmp al, 0xa0 ; add al, 8 ; call edx
+0x0804856b : add al, 0xc7 ; add al, 0x24 ; cmp al, 0xa0 ; add al, 8 ; call edx
+0x08048598 : add al, 8 ; add ecx, ecx ; repz ret
+0x08048534 : add al, 8 ; call eax
+0x08048571 : add al, 8 ; call edx
+0x08048518 : add al, 8 ; cmp eax, 6 ; ja 0x8048520 ; ret
+0x08048434 : add al, 8 ; push 0 ; jmp 0x8048420
+0x08048454 : add al, 8 ; push 0x10 ; jmp 0x8048420
+0x08048464 : add al, 8 ; push 0x18 ; jmp 0x8048420
+0x08048474 : add al, 8 ; push 0x20 ; jmp 0x8048420
+0x08048484 : add al, 8 ; push 0x28 ; jmp 0x8048420
+0x08048494 : add al, 8 ; push 0x30 ; jmp 0x8048420
+0x080484a4 : add al, 8 ; push 0x38 ; jmp 0x8048420
+0x080484b4 : add al, 8 ; push 0x40 ; jmp 0x8048420
+0x080484c4 : add al, 8 ; push 0x48 ; jmp 0x8048420
+0x08048444 : add al, 8 ; push 8 ; jmp 0x8048420
+0x08048437 : add byte ptr [eax], al ; add byte ptr [eax], al ; jmp 0x8048420
+0x08048690 : add byte ptr [eax], al ; add byte ptr [eax], al ; leave ; ret
+0x08048691 : add byte ptr [eax], al ; add cl, cl ; ret
+0x08048418 : add byte ptr [eax], al ; add esp, 8 ; pop ebx ; ret
+0x08048439 : add byte ptr [eax], al ; jmp 0x8048420
+0x08048692 : add byte ptr [eax], al ; leave ; ret
+0x08048858 : add cl, byte ptr [eax + 0xe] ; adc al, 0x41 ; ret
+0x08048693 : add cl, cl ; ret
+0x08048854 : add eax, 0x2300e4e ; dec eax ; push cs ; adc al, 0x41 ; ret
+0x08048595 : add eax, 0x804a064 ; add ecx, ecx ; repz ret
+0x08048552 : add eax, edx ; sar eax, 1 ; jne 0x8048559 ; ret
+0x0804859a : add ecx, ecx ; repz ret
+0x080486f9 : add esp, 0x1c ; pop ebx ; pop esi ; pop edi ; pop ebp ; ret
+0x0804841a : add esp, 8 ; pop ebx ; ret
+0x080485ba : and al, 0x10 ; lahf ; add al, 8 ; call eax
+0x08048531 : and al, 0x3c ; mov al, byte ptr [0xd0ff0804] ; leave ; ret
+0x0804856e : and al, 0x3c ; mov al, byte ptr [0xd2ff0804] ; leave ; ret
+0x08048492 : and al, 0xa0 ; add al, 8 ; push 0x30 ; jmp 0x8048420
+0x0804856a : and al, 4 ; mov dword ptr [esp], 0x804a03c ; call edx
+0x08048477 : and byte ptr [eax], al ; add byte ptr [eax], al ; jmp 0x8048420
+0x0804879f : call dword ptr [eax + 0x20000000]
+0x080485c6 : call dword ptr [eax - 0x8c17]
+0x080485cc : call dword ptr [ebp - 0x77]
+0x080486a3 : call dword ptr [esi + 0x53]
+0x08048536 : call eax
+0x08048573 : call edx
+0x08048555 : clc ; jne 0x8048559 ; ret
+0x0804851b : clc ; push es ; ja 0x8048520 ; ret
+0x08048532 : cmp al, 0xa0 ; add al, 8 ; call eax
+0x0804856f : cmp al, 0xa0 ; add al, 8 ; call edx
+0x08048516 : cmp al, 0xa0 ; add al, 8 ; cmp eax, 6 ; ja 0x8048520 ; ret
+0x080484a7 : cmp byte ptr [eax], al ; add byte ptr [eax], al ; jmp 0x8048420
+0x0804851a : cmp eax, 6 ; ja 0x8048520 ; ret
+0x08048859 : dec eax ; push cs ; adc al, 0x41 ; ret
+0x08048615 : dec ecx ; ret
+0x08048855 : dec esi ; push cs ; xor byte ptr [edx], al ; dec eax ; push cs ; adc al, 0x41 ; ret
+0x080486f8 : fild word ptr [ebx + 0x5e5b1cc4] ; pop edi ; pop ebp ; ret
+0x0804852d : in al, dx ; sbb bh, al ; add al, 0x24 ; cmp al, 0xa0 ; add al, 8 ; call eax
+0x0804885c : inc ecx ; ret
+0x0804851d : ja 0x8048520 ; ret
+0x0804871f : jecxz 0x8048739 ; add byte ptr [eax], al ; add esp, 8 ; pop ebx ; ret
+0x0804843b : jmp 0x8048420
+0x080485c2 : jmp 0x8048540
+0x08048701 : jmp 0x8048710
+0x08048673 : jmp 0xd0048675
+0x08048645 : jmp dword ptr [ecx + 0x804a040]
+0x0804883b : jmp dword ptr [ecx]
+0x08048556 : jne 0x8048559 ; ret
+0x080486f7 : jne 0x80486d8 ; add esp, 0x1c ; pop ebx ; pop esi ; pop edi ; pop ebp ; ret
+0x080485bc : lahf ; add al, 8 ; call eax
+0x080485c1 : leave ; jmp 0x8048540
+0x0804859b : leave ; repz ret
+0x08048538 : leave ; ret
+0x080486fa : les ebx, ptr [ebx + ebx*2] ; pop esi ; pop edi ; pop ebp ; ret
+0x0804841b : les ecx, ptr [eax] ; pop ebx ; ret
+0x08048597 : mov al, byte ptr [0xc9010804] ; repz ret
+0x08048533 : mov al, byte ptr [0xd0ff0804] ; leave ; ret
+0x08048570 : mov al, byte ptr [0xd2ff0804] ; leave ; ret
+0x08048517 : mov al, byte ptr [0xf8830804] ; push es ; ja 0x8048520 ; ret
+0x08048596 : mov al, byte ptr fs:[0xc9010804] ; repz ret
+0x08048594 : mov byte ptr [0x804a064], 1 ; leave ; repz ret
+0x080485b8 : mov dword ptr [esp], 0x8049f10 ; call eax
+0x0804852f : mov dword ptr [esp], 0x804a03c ; call eax
+0x0804856c : mov dword ptr [esp], 0x804a03c ; call edx
+0x0804868f : mov eax, 0 ; leave ; ret
+0x08048500 : mov ebx, dword ptr [esp] ; ret
+0x080485c7 : nop ; jmp 0x8048540
+0x080484ff : nop ; mov ebx, dword ptr [esp] ; ret
+0x080484fd : nop ; nop ; mov ebx, dword ptr [esp] ; ret
+0x080484fb : nop ; nop ; nop ; mov ebx, dword ptr [esp] ; ret
+0x08048708 : nop ; nop ; nop ; nop ; nop ; nop ; nop ; nop ; repz ret
+0x08048709 : nop ; nop ; nop ; nop ; nop ; nop ; nop ; repz ret
+0x0804870a : nop ; nop ; nop ; nop ; nop ; nop ; repz ret
+0x0804870b : nop ; nop ; nop ; nop ; nop ; repz ret
+0x0804870c : nop ; nop ; nop ; nop ; repz ret
+0x0804870d : nop ; nop ; nop ; repz ret
+0x0804870e : nop ; nop ; repz ret
+0x0804870f : nop ; repz ret
+0x08048432 : or al, 0xa0 ; add al, 8 ; push 0 ; jmp 0x8048420
+0x08048671 : or al, ch ; jmp 0xd0048675
+0x080485be : or bh, bh ; ror cl, 1 ; jmp 0x8048540
+0x08048535 : or bh, bh ; ror cl, 1 ; ret
+0x08048572 : or bh, bh ; ror cl, cl ; ret
+0x08048447 : or byte ptr [eax], al ; add byte ptr [eax], al ; jmp 0x8048420
+0x08048519 : or byte ptr [ebx + 0x17706f8], al ; ret
+0x08048599 : or byte ptr [ecx], al ; leave ; repz ret
+0x08048551 : pop ds ; add eax, edx ; sar eax, 1 ; jne 0x8048559 ; ret
+0x080486ff : pop ebp ; ret
+0x080486fc : pop ebx ; pop esi ; pop edi ; pop ebp ; ret
+0x0804841d : pop ebx ; ret
+0x080486fe : pop edi ; pop ebp ; ret
+0x080486fd : pop esi ; pop edi ; pop ebp ; ret
+0x08048436 : push 0 ; jmp 0x8048420
+0x08048456 : push 0x10 ; jmp 0x8048420
+0x08048466 : push 0x18 ; jmp 0x8048420
+0x08048476 : push 0x20 ; jmp 0x8048420
+0x08048486 : push 0x28 ; jmp 0x8048420
+0x08048496 : push 0x30 ; jmp 0x8048420
+0x080484a6 : push 0x38 ; jmp 0x8048420
+0x080484b6 : push 0x40 ; jmp 0x8048420
+0x080484c6 : push 0x48 ; jmp 0x8048420
+0x08048446 : push 8 ; jmp 0x8048420
+0x0804885a : push cs ; adc al, 0x41 ; ret
+0x08048856 : push cs ; xor byte ptr [edx], al ; dec eax ; push cs ; adc al, 0x41 ; ret
+0x0804851c : push es ; ja 0x8048520 ; ret
+0x08048553 : rcl cl, 1 ; clc ; jne 0x8048559 ; ret
+0x0804859c : repz ret
+0x08048406 : ret
+0x0804854e : ret 0xeac1
+0x080485c0 : ror cl, 1 ; jmp 0x8048540
+0x08048537 : ror cl, 1 ; ret
+0x08048574 : ror cl, cl ; ret
+0x08048554 : sar eax, 1 ; jne 0x8048559 ; ret
+0x08048501 : sbb al, 0x24 ; ret
+0x080486fb : sbb al, 0x5b ; pop esi ; pop edi ; pop ebp ; ret
+0x08048472 : sbb al, 0xa0 ; add al, 8 ; push 0x20 ; jmp 0x8048420
+0x0804852e : sbb bh, al ; add al, 0x24 ; cmp al, 0xa0 ; add al, 8 ; call eax
+0x08048467 : sbb byte ptr [eax], al ; add byte ptr [eax], al ; jmp 0x8048420
+0x0804854f : shr edx, 0x1f ; add eax, edx ; sar eax, 1 ; jne 0x8048559 ; ret
+0x080484b2 : sub al, 0xa0 ; add al, 8 ; push 0x40 ; jmp 0x8048420
+0x08048487 : sub byte ptr [eax], al ; add byte ptr [eax], al ; jmp 0x8048420
+0x08048497 : xor byte ptr [eax], al ; add byte ptr [eax], al ; jmp 0x8048420
+0x08048857 : xor byte ptr [edx], al ; dec eax ; push cs ; adc al, 0x41 ; ret
+
+Unique gadgets found: 145

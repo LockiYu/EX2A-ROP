@@ -1,0 +1,22 @@
+080485fd <secure>:
+ 80485fd:	55                   	push   ebp
+ 80485fe:	89 e5                	mov    ebp,esp
+ 8048600:	83 ec 28             	sub    esp,0x28
+ 8048603:	c7 04 24 00 00 00 00 	mov    DWORD PTR [esp],0x0
+ 804860a:	e8 61 fe ff ff       	call   8048470 <time@plt>
+ 804860f:	89 04 24             	mov    DWORD PTR [esp],eax
+ 8048612:	e8 99 fe ff ff       	call   80484b0 <srand@plt>
+ 8048617:	e8 c4 fe ff ff       	call   80484e0 <rand@plt>
+ 804861c:	89 45 f4             	mov    DWORD PTR [ebp-0xc],eax
+ 804861f:	8d 45 f0             	lea    eax,[ebp-0x10]
+ 8048622:	89 44 24 04          	mov    DWORD PTR [esp+0x4],eax
+ 8048626:	c7 04 24 60 87 04 08 	mov    DWORD PTR [esp],0x8048760
+ 804862d:	e8 be fe ff ff       	call   80484f0 <__isoc99_scanf@plt>
+ 8048632:	8b 45 f0             	mov    eax,DWORD PTR [ebp-0x10]
+ 8048635:	3b 45 f4             	cmp    eax,DWORD PTR [ebp-0xc]
+ 8048638:	75 0c                	jne    8048646 <secure+0x49>
+ 804863a:	c7 04 24 63 87 04 08 	mov    DWORD PTR [esp],0x8048763
+ 8048641:	e8 4a fe ff ff       	call   8048490 <system@plt>
+ 8048646:	c9                   	leave  
+ 8048647:	c3                   	ret    
+
