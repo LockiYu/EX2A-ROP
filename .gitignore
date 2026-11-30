@@ -5,3 +5,4 @@ docs/build/
 docs/_reference.docx
 *.core
 core
+media/*.gif
