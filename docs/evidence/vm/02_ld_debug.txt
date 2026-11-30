@@ -1,0 +1,4 @@
+         8:	find library=libc.so.6 [0]; searching
+         8:	  trying file=/lib32/libc.so.6
+         8:	calling init: /lib/ld-linux.so.2
+         8:	calling init: /lib32/libc.so.6

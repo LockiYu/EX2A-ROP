@@ -199,6 +199,64 @@ def rebuild_tables(path: Path, table_cm: float = 15.0) -> None:
     doc.save(str(path))
 
 
+def flatten_lists(path: Path) -> None:
+    """把 Word 的自动编号/项目符号改成显式文字。
+
+    pandoc 写的 w:numPr 在 LibreOffice 下不渲染序号（Word 正常），为了让
+    docx→pdf 的产物也有序号，这里直接把 "1. " / "• " 写进段落并去掉 numPr。
+    """
+    import zipfile
+    from lxml import etree
+
+    W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+    # 从 numbering.xml 里读出每个 numId 的格式（decimal / bullet）
+    with zipfile.ZipFile(path) as z:
+        numbering = etree.fromstring(z.read("word/numbering.xml"))
+    fmt_by_abstract = {}
+    for an in numbering.iter(W + "abstractNum"):
+        aid = an.get(W + "abstractNumId")
+        lvl0 = an.find(W + "lvl")
+        fmt = lvl0.find(W + "numFmt").get(W + "val") if lvl0 is not None else "decimal"
+        fmt_by_abstract[aid] = fmt
+    num_fmt = {}
+    for num in numbering.iter(W + "num"):
+        aid = num.find(W + "abstractNumId").get(W + "val")
+        num_fmt[num.get(W + "numId")] = fmt_by_abstract.get(aid, "decimal")
+
+    doc = Document(str(path))
+    counters: dict[str, list[int]] = {}
+
+    def marker(num_id: str, lvl: int) -> str:
+        c = counters.setdefault(num_id, [0] * 9)
+        c[lvl] += 1
+        for deeper in range(lvl + 1, 9):
+            c[deeper] = 0
+        if num_fmt.get(num_id, "decimal") == "bullet":
+            return "•" if lvl == 0 else "◦"
+        return f"{c[lvl]}." if lvl == 0 else f"{'abcdefgh'[lvl-1] if False else c[lvl]}."
+
+    for para in doc.paragraphs:
+        ppr = para._p.pPr
+        numpr = ppr.find(W + "numPr") if ppr is not None else None
+        if numpr is None:
+            continue
+        num_id = numpr.find(W + "numId").get(W + "val")
+        ilvl = numpr.find(W + "ilvl")
+        lvl = int(ilvl.get(W + "val")) if ilvl is not None else 0
+        ppr.remove(numpr)
+        text = marker(num_id, lvl) + " "
+        run = para.add_run(text)
+        run.font.bold = False
+        # 把序号挪到段落最前面
+        para._p.remove(run._r)
+        para._p.insert(1 if ppr is not None else 0, run._r)
+        para.paragraph_format.left_indent = Cm(0.75 + 0.5 * lvl)
+        para.paragraph_format.first_line_indent = Cm(-0.5)
+
+    doc.save(str(path))
+
+
 def run(cmd):
     print("+", " ".join(str(c) for c in cmd), flush=True)
     subprocess.run(cmd, check=True, cwd=ROOT)
@@ -211,6 +269,7 @@ def main():
     run(["pandoc", str(MD), "-o", str(DOCX), "--reference-doc", str(REF),
          "--resource-path", str(DOCS), "--columns", "100"])
     rebuild_tables(DOCX)
+    flatten_lists(DOCX)
     run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(DOCS), str(DOCX)])
     for p in (DOCX, PDF):
         print(f"{p.name}: {p.stat().st_size // 1024} KB")

@@ -1,0 +1,15 @@
+0.00	实验 2A：基于栈溢出的 ROP 利用｜6 道基础题 + 1 道高级题（SROP）
+1.22	第 0 步｜实验环境：amd64 用户态 + i386 multilib，32 位目标由 qemu-i386 透明执行
+3.78	第 1 步｜保护机制：checksec 一眼看清 NX / Canary / PIE，六道题的难度由这一屏决定
+6.76	第 2 步｜ELF 段与权限：GNU_STACK 是 RW 就是 NX，是 RWE 就是可执行栈——ret2shellcode 全靠它
+9.46	第 3 步｜装入过程：ld.so 先整库预留地址，再按段 MAP_FIXED，每段权限彼此独立
+10.87	第 4 步｜虚拟内存与 ASLR：代码段固定在 0x400000（无 PIE），栈和 vdso 每次都变
+14.43	第 5 步｜偏移实测：gdb 在 call gets 处停下，ebp-buf=0x6c，填充 112 字节后就是返回地址
+18.46	第 6 步｜ret2text：程序自带 system("/bin/sh")，把返回地址改成压参指令 0x804863a
+23.66	第 7 步｜ret2shellcode：strncpy 把 shellcode 搬进可执行的 buf2，返回地址改成 buf2
+29.10	第 8 步｜ret2syscall：没有 system，用 pop 系列 gadget 拼出 execve 系统调用
+34.75	第 9 步｜ret2libc1：system 与 "/bin/sh" 都在程序里，自己搭 [system][返回地址][参数] 栈帧
+39.93	第 10 步｜ret2libc2：system 在、字符串不在，先 gets 把 /bin/sh 写进 .bss，再 system(buf2)
+45.14	第 11 步｜ret2libc3：泄漏 puts 算 libc base 再打第二阶段；main 的 16 字节对齐让偏移变成 0x68
+52.40	第 12 步｜SROP：需要内核真正执行 rt_sigreturn，本机模拟层做不到；下面是在原生 x86_64 上采集的运行日志
+57.18	完成：6 道基础题 + 1 道高级题；代码与报告见 github.com/LockiYu/EX2A-ROP

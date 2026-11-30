@@ -138,6 +138,94 @@ NX 挡的是"把数据当指令执行"，但它挡不住"把返回地址改成�
 
 图 2 把 ret2libc 三道题的递进关系画在一起：程序里"现成可用的要素"越少，链就越长、越需要额外步骤（写字符串、泄漏地址）。
 
+## 2.4 ELF 装入与虚拟内存实测
+
+课件第 4 页把 2A 的学习目标写成三条：二进制程序（ELF/PE）的结构以及装入过程、现代操作系统的虚拟内存空间、二进制防护手段及防护目的。前面三节回答的是"是什么"，这一节换成"你手里能看到的证据"：所有输出都由 `env/vm_probe.sh` 在本机 Docker 内采集，原始文件在 `docs/evidence/vm/`。
+
+### 2.4.1 装入按段，链接按节
+
+`readelf -h` 先确认身份：`ELF32 / EXEC / Intel 80386`，入口 `0x8048500`，`Type` 是 `EXEC` 而不是 `DYN`——这就是"没有 PIE"在文件里的样子。真正决定"怎么装进内存"的是 program header，不是 section header：
+
+```text
+  INTERP         0x000154 0x08048154 0x08048154 0x00013 0x00013 R   0x1
+  LOAD           0x000000 0x08048000 0x08048000 0x008cc 0x008cc R E 0x1000
+  LOAD           0x000f08 0x08049f08 0x08049f08 0x00138 0x00160 RW  0x1000
+  GNU_STACK      0x000000 0x00000000 0x00000000 0x00000 0x00000 RW  0x10
+  GNU_RELRO      0x000f08 0x08049f08 0x08049f08 0x000f8 0x000f8 R   0x1
+```
+
+整个程序只被切成两段装入：`R E` 的代码段（`.text`、`.rodata`、`.plt` 因为权限相同被合并进来）和 `RW` 的数据段（`.data`、`.bss`、`.got`）。`0x1000` 的对齐说明映射粒度就是一页；`.data` 可写、`.bss` 能被清零，全来自第二段的 `RW`。
+
+把四个目标放在一起，`GNU_STACK` 这一行直接解释了 checksec 里最容易被略过的一列：
+
+| 目标 | `PT_LOAD` | `PT_GNU_STACK` | 与 checksec 的对应 |
+|---|---|---|---|
+| ret2text | `R E @0x8048000` + `RW @0x8049f08`，对齐 `0x1000` | `RW` | `NX enabled`：栈不可执行 |
+| ret2shellcode | `R E @0x8048000` + `RW @0x8049f08`，对齐 `0x1000` | **`RWE`** | `Stack: Executable` / `exec-stack` |
+| ret2libc3 | `R E @0x8048000` + `RW @0x8049f08`，对齐 `0x1000` | `RW` | `NX enabled` |
+| smallest | **只有一段** `R E @0x400000`，对齐 `0x200000` | `RW` | `NX enabled`，且**没有任何可写段** |
+
+一句话结论：`NX enabled` 与 `Stack: Executable` 不是 checksec 的额外判断，而是 `PT_GNU_STACK` 的标志位；ret2shellcode 之所以能跳到 `.bss` 执行，原因就写在这张表里；而 `smallest` 连一个 `RW` 段都没有，这就是第 4 章必须向栈要地址的文件级依据。
+
+### 2.4.2 装入过程：从 `execve` 到第一条用户指令
+
+执行 `./ret2text` 时，内核只做三件事：按 `PT_LOAD` 建立映射、发现有 `INTERP` 就加载 `/lib/ld-linux.so.2`、把控制权交给它。真正的"库装入"由动态链接器完成，打开它的日志就能看到：
+
+```text
+8:  find library=libc.so.6 [0]; searching
+8:    trying file=/lib32/libc.so.6
+8:  calling init: /lib/ld-linux.so.2
+8:  calling init: /lib32/libc.so.6
+```
+
+再把系统调用这一层打开（i386 目标由 qemu 模拟，下面是 guest 视角的 `mmap2`），可以看清库是**按段贴上去**的：
+
+```text
+openat(AT_FDCWD, "/etc/ld.so.cache", ...)                            = 7
+openat(AT_FDCWD, "/lib32/libc.so.6", ...)                            = 7
+mmap2(NULL, 2295740, PROT_READ, MAP_PRIVATE|MAP_DENYWRITE, 7, 0)     = 0x3fd8e000   ← 整库预留
+mmap2(0x3fdae000, 1564672, PROT_EXEC|PROT_READ, ..., MAP_FIXED)      = 0x3fdae000   ← 代码段 R E
+mmap2(0x3ff2c000,  544768, PROT_READ, ..., MAP_FIXED)                = 0x3ff2c000   ← 只读数据
+mmap2(0x3ffb2000,   12288, PROT_READ|PROT_WRITE, ..., MAP_FIXED)     = 0x3ffb2000   ← 数据段 RW
+mmap2(0x3ffb5000,   38844, PROT_READ|PROT_WRITE, MAP_ANONYMOUS|..., MAP_FIXED) = 0x3ffb5000
+```
+
+三点值得记：
+
+1. 先用 `PROT_READ` 预留整段地址，再用 `MAP_FIXED` 把每个段"钉"在预留区里——这就是"按 `p_vaddr` 布局落地"的具体做法；
+2. 代码段是 `PROT_EXEC|PROT_READ`、数据段是 `PROT_READ|PROT_WRITE`、`.bss` 用匿名映射补零——NX 的"数据段不可执行"在系统调用层面就是这一行；
+3. `ld.so.cache` 决定"找哪个 libc"。这正好解释了 3.6 节为什么要显式用题目自带的 2.23：**换一份 libc，`mmap2` 的地址和段内偏移全变，`system`/`puts` 的偏移也就全变了。**
+
+### 2.4.3 地址空间布局与 ASLR
+
+同一个程序连跑两次，看 `/proc/<pid>/maps`（这里用 amd64 的 `smallest`，Rosetta 按 guest 地址映射）：
+
+```text
+run1:  00400000-00401000 r-xp .../smallest   [vvar] edfc9228d000   [vdso] edfc9228f000   [stack] ffffc55e3000
+run2:  00400000-00401000 r-xp .../smallest   [vvar] ff496f502000   [vdso] ff496f504000   [stack] ffffcae428000
+```
+
+- 代码段固定在 `0x400000`：`Type: EXEC`（无 PIE）意味着加载地址写死在 ELF 里，这就是第 3 章所有题都能把 `0x804863a`、`0x804a080` 直接写进 payload 的原因；
+- `[vvar]`、`[vdso]`、`[stack]` 每次都不一样：ASLR 随机化的是**加载基址**，页内偏移不变，与课件第 10 页的说法一致；
+- `[vdso]` 的存在还顺带指出了 SROP 的另一条路：程序可以通过 vDSO 里的 `__vdso_rt_sigreturn` 触发 sigreturn，而不必自己凑 `rax=15`。
+
+`smap` 里的权限列与 2.2 节的表格一一对应：代码 `r-xp`、数据与栈 `rw-p`、`vdso` `r-xp`、`vvar` `r--p`。也就是说，"虚拟内存空间"并不是抽象概念，它是一条条带权限的映射。
+
+### 2.4.4 这套环境测不到的部分
+
+| 想测 | 结果 | 原因 |
+|---|---|---|
+| i386 目标的地址空间布局 | 测不到 | qemu-user 下 `/proc/<pid>/maps` 是宿主视图（二进制显示在 `0x6a0cd000` 这类地址），不是 guest 的 `0x08048000` |
+| i386 目标的 ASLR | 测不到 | qemu 关掉了 guest 的地址随机化：两次运行 libc 都落在 `0x3fd8e000` |
+
+所以布局与 ASLR 用 amd64 目标演示，i386 部分只讲 `readelf` 与 `ld.so` 的装入行为。这不是回避问题：**"模拟层与真机在地址随机化上不同"本身就是一条结论**——它正是第 4 章要把 SROP 换到真内核上验证的原因（见 1.3 节）。
+
+### 2.4.5 本节小结
+
+1. 装入以**段**为单位，权限来自 program header；`readelf -l` 就能预判一个程序"能不能执行栈和堆"。
+2. NX 的开关是 `PT_GNU_STACK` 的一个字符（`RW` 与 `RWE`），这解释了六道题里为什么只有 ret2shellcode 能跑 shellcode。
+3. `EXEC` 与 ASLR 的组合决定了 payload 里"哪些地址能写死、哪些必须泄漏"：第 3 章的硬编码、3.6 与第 4 章的泄漏，都源于这一节。
+
 # 3 六道基础题复现
 
 ## 3.1 ret2text：程序自己带着 `system("/bin/sh")`

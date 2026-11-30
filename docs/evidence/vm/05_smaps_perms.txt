@@ -1,0 +1,15 @@
+[x] Starting local process './challenges/srop/smallest/smallest'
+[+] Starting local process './challenges/srop/smallest/smallest': pid 8
+00400000-00401000 r-xp 00000000 00:2a 35                                 /work/challenges/srop/smallest/smallest
+    Size:                  4 kB
+    Rss:                   4 kB
+e66d390c8000-e66d390ca000 r--p 00000000 00:00 0                          [vvar]
+    Size:                  8 kB
+    Rss:                   0 kB
+e66d390ca000-e66d390cb000 r-xp 00000000 00:00 0                          [vdso]
+    Size:                  4 kB
+    Rss:                   4 kB
+ffffd66b1000-ffffd66d2000 rw-p 00000000 00:00 0                          [stack]
+    Size:                132 kB
+    Rss:                  24 kB
+[*] Stopped process './challenges/srop/smallest/smallest' (pid 8)

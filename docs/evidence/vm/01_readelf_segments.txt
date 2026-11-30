@@ -1,0 +1,44 @@
+########## challenges/ret2text/ret2text
+  Class:                             ELF32
+  Type:                              EXEC (Executable file)
+  Machine:                           Intel 80386
+  Entry point address:               0x8048500
+  INTERP         0x000154 0x08048154 0x08048154 0x00013 0x00013 R   0x1
+  LOAD           0x000000 0x08048000 0x08048000 0x008cc 0x008cc R E 0x1000
+  LOAD           0x000f08 0x08049f08 0x08049f08 0x00138 0x00160 RW  0x1000
+  DYNAMIC        0x000f14 0x08049f14 0x08049f14 0x000e8 0x000e8 RW  0x4
+  GNU_STACK      0x000000 0x00000000 0x00000000 0x00000 0x00000 RW  0x10
+  GNU_RELRO      0x000f08 0x08049f08 0x08049f08 0x000f8 0x000f8 R   0x1
+
+########## challenges/ret2shellcode/ret2shellcode
+  Class:                             ELF32
+  Type:                              EXEC (Executable file)
+  Machine:                           Intel 80386
+  Entry point address:               0x8048430
+  INTERP         0x000154 0x08048154 0x08048154 0x00013 0x00013 R   0x1
+  LOAD           0x000000 0x08048000 0x08048000 0x00768 0x00768 R E 0x1000
+  LOAD           0x000f08 0x08049f08 0x08049f08 0x00128 0x001dc RW  0x1000
+  DYNAMIC        0x000f14 0x08049f14 0x08049f14 0x000e8 0x000e8 RW  0x4
+  GNU_STACK      0x000000 0x00000000 0x00000000 0x00000 0x00000 RWE 0x10
+  GNU_RELRO      0x000f08 0x08049f08 0x08049f08 0x000f8 0x000f8 R   0x1
+
+########## challenges/ret2libc3/ret2libc3
+  Class:                             ELF32
+  Type:                              EXEC (Executable file)
+  Machine:                           Intel 80386
+  Entry point address:               0x80484d0
+  INTERP         0x000154 0x08048154 0x08048154 0x00013 0x00013 R   0x1
+  LOAD           0x000000 0x08048000 0x08048000 0x00884 0x00884 R E 0x1000
+  LOAD           0x000f08 0x08049f08 0x08049f08 0x00134 0x001dc RW  0x1000
+  DYNAMIC        0x000f14 0x08049f14 0x08049f14 0x000e8 0x000e8 RW  0x4
+  GNU_STACK      0x000000 0x00000000 0x00000000 0x00000 0x00000 RW  0x10
+  GNU_RELRO      0x000f08 0x08049f08 0x08049f08 0x000f8 0x000f8 R   0x1
+
+########## challenges/srop/smallest/smallest
+  Class:                             ELF64
+  Type:                              EXEC (Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Entry point address:               0x4000b0
+  LOAD           0x000000 0x0000000000400000 0x0000000000400000 0x0000c1 0x0000c1 R E 0x200000
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x10
+
