@@ -88,7 +88,7 @@ def main() -> int:
     for i, (start, end, _) in enumerate(subs):
         label = f"[v{i}]"
         chain.append(
-            f"{prev}[{i + 1}:v]overlay=0:H-h-4:enable='between(t,{start:.2f},{end:.2f})'{label}"
+            f"{prev}[{i + 1}:v]overlay=0:H-h-4:enable='gte(t,{start:.2f})*lt(t,{end:.2f})'{label}"
         )
         prev = label
     graph = ";".join(chain) + f";{prev}scale=trunc(iw/2)*2:trunc(ih/2)*2[out]"

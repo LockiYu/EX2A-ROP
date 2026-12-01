@@ -13,5 +13,6 @@ start	实验 2A：基于栈溢出的 ROP 利用｜6 道基础题 + 1 道高级�
 9	第 9 步｜ret2libc1：system 与 "/bin/sh" 都在程序里，自己搭 [system][返回地址][参数] 栈帧
 10	第 10 步｜ret2libc2：system 在、字符串不在，先 gets 把 /bin/sh 写进 .bss，再 system(buf2)
 11	第 11 步｜ret2libc3：泄漏 puts 算 libc base 再打第二阶段；main 的 16 字节对齐让偏移变成 0x68
-12	第 12 步｜SROP：需要内核真正执行 rt_sigreturn，本机模拟层做不到；下面是在原生 x86_64 上采集的运行日志
-end	完成：6 道基础题 + 1 道高级题；代码与报告见 github.com/LockiYu/EX2A-ROP
+12	第 12 步｜ret2dlresolve：不泄漏 libc，伪造符号表让链接器解析 system；No/Partial 可打，Full RELRO 失效
+13	第 13 步｜SROP：需要内核真正执行 rt_sigreturn，本机模拟层做不到；下面是在原生 x86_64 上采集的运行日志
+end	演示结束：6 道基础题 + ret2dlresolve 现场执行，SROP 展示原生 x86_64 运行日志；代码与报告见 github.com/LockiYu/EX2A-ROP

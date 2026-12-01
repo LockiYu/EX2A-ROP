@@ -1,0 +1,2 @@
+[*] 保护：RELRO:      Full RELRO | Stack:      No canary found | NX:         NX enabled | PIE:        No PIE (0x8048000) | Stripped:   No
+[-] Full RELRO 下 ret2dlresolve 不可用（这是对照组）

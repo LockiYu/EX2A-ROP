@@ -1,0 +1,46 @@
+== 三种 RELRO 变体
+32/no-relro/main_no_relro_32                   Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/usr/local/lib/python3.10/dist-packages/pwnlib/elf/elf.py", line 221, in __init__
+    self.file = open(path,'rb')
+FileNotFoundError: [Errno 2] No such file or directory: '32/no-relro/main_no_relro_32'
+32/partial-relro/main_partial_relro_32         Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/usr/local/lib/python3.10/dist-packages/pwnlib/elf/elf.py", line 221, in __init__
+    self.file = open(path,'rb')
+FileNotFoundError: [Errno 2] No such file or directory: '32/partial-relro/main_partial_relro_32'
+32/full-relro/main_full_relro_32               Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/usr/local/lib/python3.10/dist-packages/pwnlib/elf/elf.py", line 221, in __init__
+    self.file = open(path,'rb')
+FileNotFoundError: [Errno 2] No such file or directory: '32/full-relro/main_full_relro_32'
+
+== vuln 反汇编
+080484d6 <vuln>:
+ 80484d6:	55                   	push   ebp
+ 80484d7:	89 e5                	mov    ebp,esp
+ 80484d9:	53                   	push   ebx
+ 80484da:	83 ec 74             	sub    esp,0x74
+ 80484dd:	e8 2e ff ff ff       	call   8048410 <__x86.get_pc_thunk.bx>
+ 80484e2:	81 c3 d6 13 00 00    	add    ebx,0x13d6
+ 80484e8:	8b 83 f8 ff ff ff    	mov    eax,DWORD PTR [ebx-0x8]
+ 80484ee:	8b 00                	mov    eax,DWORD PTR [eax]
+ 80484f0:	83 ec 08             	sub    esp,0x8
+ 80484f3:	8d 55 94             	lea    edx,[ebp-0x6c]
+ 80484f6:	52                   	push   edx
+ 80484f7:	50                   	push   eax
+ 80484f8:	e8 63 fe ff ff       	call   8048360 <setbuf@plt>
+
+== 关键重定位（.rel.plt）
+Relocation section '.rel.plt' at offset 0x304 contains 5 entries:
+ Offset     Info    Type                Sym. Value  Symbol's Name
+080498c4  00000107 R_386_JUMP_SLOT        00000000   setbuf@GLIBC_2.0
+080498c8  00000207 R_386_JUMP_SLOT        00000000   read@GLIBC_2.0
+080498cc  00000407 R_386_JUMP_SLOT        00000000   strlen@GLIBC_2.0
+080498d0  00000507 R_386_JUMP_SLOT        00000000   __libc_start_main@GLIBC_2.0
+080498d4  00000607 R_386_JUMP_SLOT        00000000   write@GLIBC_2.0
+
+== 动态段（有无 BIND_NOW）
+no-relro/main_no_relro_32                  
+partial-relro/main_partial_relro_32        
+full-relro/main_full_relro_32              FLAGS BIND_NOW FLAGS 

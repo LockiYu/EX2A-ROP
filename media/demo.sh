@@ -90,11 +90,20 @@ step "第 11 步｜ret2libc3"
 run_local ret2libc3
 sleep 0.6
 
-step "第 12 步｜SROP（smallest，运行日志）"
+step "第 12 步｜ret2dlresolve（No / Partial / Full RELRO 对照）"
+for v in no-relro partial full; do
+    printf "  ${Y}--- %s${N}\n" "$v"
+    docker run --rm --platform linux/amd64 -v "$PWD":/work -w /work -e TERM=dumb \
+        ex2a-lab:latest python3 "exp/ret2dlresolve.py" "$v" 2>&1 \
+        | grep -E "保护：|PWNED|取证成功|不可用" | sed -e 's/^/  /'
+done
+sleep 2.2
+
+step "第 13 步｜SROP（smallest，运行日志）"
 type_cmd "cat docs/evidence/srop_smallest.log"
 sed -e 's/^/  /' docs/evidence/srop_smallest.log
 sleep 4
 
-printf "\n${G}全部复现完成${N}：ret2text / ret2shellcode / ret2syscall / ret2libc1-3 + SROP\n"
+printf "\n${G}演示结束${N}：6 道基础题现场执行；SROP 展示原生 x86_64 运行日志\n"
 printf "仓库：https://github.com/LockiYu/EX2A-ROP\n"
 sleep 2
