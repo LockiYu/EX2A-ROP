@@ -1,0 +1,13 @@
+BROP（hctf2016-brop）探测记录
+  目标：main.c 的 read(0, buf, 1024) 写进 char buf[50]
+  服务：env/brop_server.py（fork 每连接一个子进程，父进程存活）
+  方法：
+    1. 溢出偏移：. . . . . . . . . . . . => 逐个加长，直到不再打印 "No password"
+    2. stop gadget：一个会阻塞的地址，用来判断控制流是否跳转成功
+    3. BROP gadget：__libc_csu_init 里的 pop rbx/rbp/r12/r13/r14/r15; ret
+       它的 +9 字节处正好解码出 pop rdi; ret
+    4. puts@plt：以 0x400000（ELF 头）为参数，吐出 \x7fELF 的候选地址
+  本机限制：盲扫需要上万次“连接—打崩—重连”，并发高时容器会被 OOM 杀掉，
+            因此改为低并发后台跑；探测脚本见 exp/brop.py、服务见 env/brop_server.py
+  静态核对（事后用编译出的二进制确认）：
+    puts@plt = 0x401074    puts@got = 0x404018    csu 链 = 0x4012aa  → +9 = pop rdi; ret

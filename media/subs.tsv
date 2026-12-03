@@ -1,16 +1,18 @@
-0.00	实验 2A：基于栈溢出的 ROP 利用｜6 道基础题 + 1 道高级题（SROP）
-1.25	第 0 步｜实验环境：amd64 用户态 + i386 multilib，32 位目标由 qemu-i386 透明执行
-3.78	第 1 步｜保护机制：checksec 一眼看清 NX / Canary / PIE，六道题的难度由这一屏决定
-6.77	第 2 步｜ELF 段与权限：GNU_STACK 是 RW 就是 NX，是 RWE 就是可执行栈——ret2shellcode 全靠它
-9.49	第 3 步｜装入过程：ld.so 先整库预留地址，再按段 MAP_FIXED，每段权限彼此独立
-10.90	第 4 步｜虚拟内存与 ASLR：代码段固定在 0x400000（无 PIE），栈和 vdso 每次都变
-14.48	第 5 步｜偏移实测：gdb 在 call gets 处停下，ebp-buf=0x6c，填充 112 字节后就是返回地址
-18.91	第 6 步｜ret2text：程序自带 system("/bin/sh")，把返回地址改成压参指令 0x804863a
-24.11	第 7 步｜ret2shellcode：strncpy 把 shellcode 搬进可执行的 buf2，返回地址改成 buf2
-29.58	第 8 步｜ret2syscall：没有 system，用 pop 系列 gadget 拼出 execve 系统调用
-35.27	第 9 步｜ret2libc1：system 与 "/bin/sh" 都在程序里，自己搭 [system][返回地址][参数] 栈帧
-40.48	第 10 步｜ret2libc2：system 在、字符串不在，先 gets 把 /bin/sh 写进 .bss，再 system(buf2)
-45.69	第 11 步｜ret2libc3：泄漏 puts 算 libc base 再打第二阶段；main 的 16 字节对齐让偏移变成 0x68
-52.99	第 12 步｜ret2dlresolve：不泄漏 libc，伪造符号表让链接器解析 system；No/Partial 可打，Full RELRO 失效
-63.93	第 13 步｜SROP：需要内核真正执行 rt_sigreturn，本机模拟层做不到；下面是在原生 x86_64 上采集的运行日志
-68.67	演示结束：6 道基础题 + ret2dlresolve 现场执行，SROP 展示原生 x86_64 运行日志；代码与报告见 github.com/LockiYu/EX2A-ROP
+0.00	实验 2A 演示｜于豪杰（202628015059027）｜6 道基础题 + SROP + ret2dlresolve
+14.68	第 0 步｜实验环境：amd64 容器 + i386 多库，32 位题目由 qemu-i386 透明执行
+22.05	第 1 步｜保护机制：全部无 Canary；除 ret2shellcode 外都开 NX；全部无 PIE
+29.88	第 2 步｜ELF 段与权限：GNU_STACK 为 RW 即 NX，为 RWE 即可执行栈——ret2shellcode 靠它
+37.63	第 3 步｜装入过程：ld.so 先整库预留地址，再按段 MAP_FIXED，每段权限独立
+45.26	第 4 步｜虚拟内存与 ASLR：代码段固定 0x400000（无 PIE），栈与 vdso 每次都变
+53.64	第 5 步｜偏移实测：gdb 在 call gets 处停下，ebp-buf=0x6c，填充 112 字节后覆盖返回地址
+62.50	第 6 步｜ret2text：程序自带 system("/bin/sh")，返回地址改成压参指令 0x804863a
+75.13	第 7 步｜ret2shellcode：strncpy 把 shellcode 搬进可执行的 buf2，返回地址改成 buf2
+87.98	第 8 步｜ret2syscall：没有 system，用 pop 系列 gadget 拼出 execve
+101.06	第 9 步｜ret2libc1：system 与 /bin/sh 都在程序里，自己搭 [system][返回地址][参数] 栈帧
+113.66	第 10 步｜ret2libc2：system 在、字符串不在，先用 gets 把 /bin/sh 写进 .bss，再 system(buf2)
+126.27	第 11 步｜ret2libc3：泄漏 puts 算 libc base 再打第二阶段；main 的 16 字节对齐让偏移变成 0x68
+140.98	第 12 步｜ret2dlresolve：不泄漏 libc，伪造符号表让链接器解析 system；No/Partial 可打，Full RELRO 失效
+158.52	第 13 步｜BROP：没有二进制也能打——靠“打崩—重连”探测偏移、stop gadget、BROP gadget，再泄漏内存
+168.31	第 14 步｜SROP：需内核真正执行 rt_sigreturn；本机模拟层做不到，展示原生 x86_64 上采集的运行日志
+178.49	第 15 步｜fuckup：32 位 SROP 题，有 RW 段、有 int 0x80 与 pop 链；本机只做静态分析
+187.87	演示结束：6 道基础题 + SROP + ret2dlresolve；完整报告与代码见 github.com/LockiYu/EX2A-ROP

@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 COLS=${COLS:-120}
-ROWS=${ROWS:-36}
+ROWS=${ROWS:-28}
 FONT=${FONT:-"Menlo, PingFang SC"}
 PY=${PYTHON:-python3}
 

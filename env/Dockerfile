@@ -22,6 +22,7 @@ RUN apt-get update \
         python3-dev \
         qemu-user \
         netcat-openbsd \
+        socat \
         strace \
         xxd \
         vim \
